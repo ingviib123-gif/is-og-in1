@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Movie Roulette</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <div class="brand">Movie Roulette</div>
+        <a href="index.html">Home</a>
+        <a href="movies.html">Movies</a>
+        <a href="roulette.html" class="active">Roulette</a>
+    </nav>
+
+    <main class="roulette-page">
+        <h1>Roulette</h1>
+
+        <div class="actions">
+            <button id="surprise">Surprise me</button>
+            <button id="showlist" class="secondary">Show list</button>
+        </div>
+
+        <div id="result" class="result" hidden>
+            <h2 id="title"></h2>
+            <button id="respin">Respin</button>
+        </div>
+
+        <ul id="list" hidden></ul>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
