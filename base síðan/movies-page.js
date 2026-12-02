@@ -1,6 +1,6 @@
 // þurfti hjálp gervigreindar hérna
 const movies = allMovies.filter(m => m.title);
-const grid = document.getElementById("grid");d
+const grid = document.getElementById("grid");
 const BATCH = 60;
 let shown = 0;
 
