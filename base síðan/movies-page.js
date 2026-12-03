@@ -1,11 +1,15 @@
-// þurfti hjálp gervigreindar hérna
+/þurfti smá hjálp gerfigreindar hér/
 const movies = allMovies.filter(m => m.title);
 const grid = document.getElementById("grid");
+const count = document.getElementById("count");
+const searchBox = document.getElementById("search");
 const BATCH = 60;
+let results = movies;
 let shown = 0;
 
-document.getElementById("count").textContent =
-    movies.length.toLocaleString("is-IS") + " kvikmyndir";
+function updateCount() {
+    count.textContent = results.length.toLocaleString("is-IS") + " kvikmyndir";
+}
 
 function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -26,19 +30,30 @@ function card(m) {
 }
 
 function loadMore() {
-    const end = Math.min(shown + BATCH, movies.length);
+    const end = Math.min(shown + BATCH, results.length);
     let html = "";
-    for (let i = shown; i < end; i++) html += card(movies[i]);
+    for (let i = shown; i < end; i++) html += card(results[i]);
     grid.insertAdjacentHTML("beforeend", html);
     shown = end;
 }
 
 function fill() {
-    while (shown < movies.length &&
+    while (shown < results.length &&
            document.documentElement.scrollHeight - window.scrollY - window.innerHeight < 800) {
         loadMore();
     }
 }
 
+function search() {
+    const query = searchBox.value.trim().toLowerCase();
+    results = movies.filter(m => m.title.toLowerCase().includes(query));
+    grid.innerHTML = "";
+    shown = 0;
+    updateCount();
+    fill();
+}
+
+searchBox.addEventListener("input", search);
 window.addEventListener("scroll", fill);
+updateCount();
 fill();

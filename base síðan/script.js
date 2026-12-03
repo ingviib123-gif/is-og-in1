@@ -1,49 +1,157 @@
-const movies = allMovies.filter(m => m.title);
-const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString("is-IS");
-const year = m => (m.release_date || "").slice(0, 4);
-const label = m => m.title + (year(m) && ` (${year(m)})`);
-const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-const IMG = "https://image.tmdb.org/t/p/";
+/þurfti hjalp gerfigreindar hér smá/
 
-// Sidebar on every page
-const here = location.pathname.split("/").pop() || "index";
-document.body.insertAdjacentHTML("afterbegin", `<nav><div class="brand">Movie Roulette</div>${
-  [["index", "Home"], ["roulette", "Roulette"]].map(([p, n]) =>
-    `<a href="${p}.html"${here.startsWith(p) ? ' class="active"' : ""}>${n}</a>`).join("")}</nav>`);
+var movies = allMovies.filter(function (m) {
+  return m.title;
+});
 
-// Home: count + poster grid that loads more on scroll
-if ($("count")) $("count").textContent = fmt(movies.length);
+var IMG_URL = "https://image.tmdb.org/t/p/";
 
-if ($("grid")) {
-  let shown = 0;
-  const card = m => `<div class="movie">${m.poster_path
-    ? `<img loading="lazy" src="${IMG}w185${m.poster_path}" alt="">`
-    : `<div class="no-poster">${esc(m.title)}</div>`}
-    <div class="info"><div class="name">${esc(m.title)}</div>
-    <div class="meta">${year(m)}${+m.vote_average ? ` · <span class="rating">★ ${(+m.vote_average).toFixed(1)}</span>` : ""}</div></div></div>`;
-  const fill = () => {
-    while (shown < movies.length && document.documentElement.scrollHeight - scrollY - innerHeight < 800)
-      $("grid").insertAdjacentHTML("beforeend", movies.slice(shown, shown += 60).map(card).join(""));
-  };
-  addEventListener("scroll", fill);
-  fill();
+function getYear(movie) {
+  if (!movie.release_date) {
+    return "";
+  }
+  return String(movie.release_date).slice(0, 4);
 }
 
-// Roulette page
-if ($("surprise")) {
-  const pick = () => {
-    const m = movies[Math.floor(Math.random() * movies.length)];
-    $("title").textContent = label(m);
-    const p = $("poster");
-    if (p) { p.src = m.poster_path ? IMG + "w342" + m.poster_path : ""; p.hidden = !m.poster_path; }
-    $("result").hidden = false;
-  };
-  $("surprise").onclick = $("respin").onclick = pick;
-  $("showlist").onclick = function () {
-    const l = $("list");
-    l.innerHTML ||= movies.slice(0, 200).map(m => `<li>${esc(label(m))}</li>`).join("");
-    l.hidden = !l.hidden;
-    this.textContent = l.hidden ? "Show list" : "Hide list";
-  };
+function getLabel(movie) {
+  var year = getYear(movie);
+  if (year) {
+    return movie.title + " (" + year + ")";
+  }
+  return movie.title;
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+var currentPage = location.pathname.split("/").pop() || "index";
+var links = [
+  { page: "index", name: "Home" },
+  { page: "roulette", name: "Roulette" }
+];
+
+var nav = '<nav><div class="brand">Movie Roulette</div>';
+for (var i = 0; i < links.length; i++) {
+  var cls = "";
+  if (currentPage.indexOf(links[i].page) === 0) {
+    cls = ' class="active"';
+  }
+  nav += '<a href="' + links[i].page + '.html"' + cls + ">" + links[i].name + "</a>";
+}
+nav += "</nav>";
+document.body.insertAdjacentHTML("afterbegin", nav);
+
+
+var countEl = document.getElementById("count");
+if (countEl) {
+  countEl.textContent = movies.length.toLocaleString("is-IS");
+}
+
+var grid = document.getElementById("grid");
+if (grid) {
+  var shown = 0;
+
+  function makeCard(movie) {
+    var poster;
+    if (movie.poster_path) {
+      poster = '<img loading="lazy" src="' + IMG_URL + "w185" + movie.poster_path + '" alt="">';
+    } else {
+      poster = '<div class="no-poster">' + escapeHtml(movie.title) + "</div>";
+    }
+
+    var rating = Number(movie.vote_average);
+    var ratingHtml = "";
+    if (rating) {
+      ratingHtml = ' · <span class="rating">★ ' + rating.toFixed(1) + "</span>";
+    }
+
+    return (
+      '<div class="movie">' + poster +
+      '<div class="info">' +
+      '<div class="name">' + escapeHtml(movie.title) + "</div>" +
+      '<div class="meta">' + getYear(movie) + ratingHtml + "</div>" +
+      "</div></div>"
+    );
+  }
+
+  function loadMore() {
+    var end = shown + 60;
+    if (end > movies.length) {
+      end = movies.length;
+    }
+
+    var html = "";
+    for (var j = shown; j < end; j++) {
+      html += makeCard(movies[j]);
+    }
+
+    grid.insertAdjacentHTML("beforeend", html);
+    shown = end;
+  }
+
+  function fillPage() {
+    var distance = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+    while (shown < movies.length && distance < 800) {
+      loadMore();
+      distance = document.documentElement.scrollHeight - window.scrollY - window.innerHeight;
+    }
+  }
+
+  window.addEventListener("scroll", fillPage);
+  fillPage();
+}
+
+var surpriseBtn = document.getElementById("surprise");
+if (surpriseBtn) {
+  var respinBtn = document.getElementById("respin");
+  var showListBtn = document.getElementById("showlist");
+  var titleEl = document.getElementById("title");
+  var posterEl = document.getElementById("poster");
+  var resultEl = document.getElementById("result");
+  var listEl = document.getElementById("list");
+
+  function pickMovie() {
+    var movie = movies[Math.floor(Math.random() * movies.length)];
+    titleEl.textContent = getLabel(movie);
+
+    if (posterEl) {
+      if (movie.poster_path) {
+        posterEl.src = IMG_URL + "w342" + movie.poster_path;
+        posterEl.hidden = false;
+      } else {
+        posterEl.src = "";
+        posterEl.hidden = true;
+      }
+    }
+
+    resultEl.hidden = false;
+  }
+
+  function toggleList() {
+    if (!listEl.innerHTML) {
+      var items = "";
+      for (var k = 0; k < 200 && k < movies.length; k++) {
+        items += "<li>" + escapeHtml(getLabel(movies[k])) + "</li>";
+      }
+      listEl.innerHTML = items;
+    }
+
+    listEl.hidden = !listEl.hidden;
+    if (listEl.hidden) {
+      showListBtn.textContent = "Show list";
+    } else {
+      showListBtn.textContent = "Hide list";
+    }
+  }
+
+  surpriseBtn.onclick = pickMovie;
+  if (respinBtn) {
+    respinBtn.onclick = pickMovie;
+  }
+  showListBtn.onclick = toggleList;
 }
