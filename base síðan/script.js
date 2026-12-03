@@ -1,5 +1,3 @@
-/þurfti hjalp gerfigreindar hér smá/
-
 var movies = allMovies.filter(function (m) {
   return m.title;
 });
@@ -13,14 +11,6 @@ function getYear(movie) {
   return String(movie.release_date).slice(0, 4);
 }
 
-function getLabel(movie) {
-  var year = getYear(movie);
-  if (year) {
-    return movie.title + " (" + year + ")";
-  }
-  return movie.title;
-}
-
 function escapeHtml(text) {
   return String(text)
     .replace(/&/g, "&amp;")
@@ -32,7 +22,7 @@ function escapeHtml(text) {
 var currentPage = location.pathname.split("/").pop() || "index";
 var links = [
   { page: "index", name: "Home" },
-  { page: "roulette", name: "Roulette" }
+  { page: "movies", name: "Movies" }
 ];
 
 var nav = '<nav><div class="brand">Movie Roulette</div>';
@@ -46,10 +36,9 @@ for (var i = 0; i < links.length; i++) {
 nav += "</nav>";
 document.body.insertAdjacentHTML("afterbegin", nav);
 
-
-var countEl = document.getElementById("count");
-if (countEl) {
-  countEl.textContent = movies.length.toLocaleString("is-IS");
+var totalEl = document.getElementById("total");
+if (totalEl) {
+  totalEl.textContent = movies.length.toLocaleString("is-IS");
 }
 
 var grid = document.getElementById("grid");
@@ -104,54 +93,4 @@ if (grid) {
 
   window.addEventListener("scroll", fillPage);
   fillPage();
-}
-
-var surpriseBtn = document.getElementById("surprise");
-if (surpriseBtn) {
-  var respinBtn = document.getElementById("respin");
-  var showListBtn = document.getElementById("showlist");
-  var titleEl = document.getElementById("title");
-  var posterEl = document.getElementById("poster");
-  var resultEl = document.getElementById("result");
-  var listEl = document.getElementById("list");
-
-  function pickMovie() {
-    var movie = movies[Math.floor(Math.random() * movies.length)];
-    titleEl.textContent = getLabel(movie);
-
-    if (posterEl) {
-      if (movie.poster_path) {
-        posterEl.src = IMG_URL + "w342" + movie.poster_path;
-        posterEl.hidden = false;
-      } else {
-        posterEl.src = "";
-        posterEl.hidden = true;
-      }
-    }
-
-    resultEl.hidden = false;
-  }
-
-  function toggleList() {
-    if (!listEl.innerHTML) {
-      var items = "";
-      for (var k = 0; k < 200 && k < movies.length; k++) {
-        items += "<li>" + escapeHtml(getLabel(movies[k])) + "</li>";
-      }
-      listEl.innerHTML = items;
-    }
-
-    listEl.hidden = !listEl.hidden;
-    if (listEl.hidden) {
-      showListBtn.textContent = "Show list";
-    } else {
-      showListBtn.textContent = "Hide list";
-    }
-  }
-
-  surpriseBtn.onclick = pickMovie;
-  if (respinBtn) {
-    respinBtn.onclick = pickMovie;
-  }
-  showListBtn.onclick = toggleList;
 }

@@ -205,3 +205,14 @@ a { color: inherit; }
   color: white;
   margin-top: 10px;
 }
+
+.stars { margin-top: 6px; }
+
+.stars button {
+  background: none;
+  color: #555;
+  font-size: 20px;
+  padding: 0 2px;
+}
+
+.stars button.on { color: rgb(109, 255, 87); }
